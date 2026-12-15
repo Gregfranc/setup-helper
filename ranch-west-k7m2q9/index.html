@@ -205,7 +205,7 @@ footer{color:var(--muted);font-size:12.5px;padding-top:10px;text-align:center}
 <div class="gate" id="gate">
   <form id="gateForm">
     <h2>Ranch West Properties</h2>
-    <p>This page is for Tanner and Greg. Enter the code from Greg's email.</p>
+    <p>This page is for Tanner and Greg. Enter your code from Greg's email.</p>
     <label for="code" hidden>Access code</label>
     <input id="code" type="password" autocomplete="off" placeholder="Access code" required>
     <p class="err" id="gateErr"></p>
@@ -389,7 +389,7 @@ footer{color:var(--muted);font-size:12.5px;padding-top:10px;text-align:center}
 (function(){
   var AGENT_ID = "agent_5901m9vcaf3qff6adw330v9dc7jt";
   var LIVE_LINK = "https://elevenlabs.io/app/talk-to?agent_id=" + AGENT_ID;
-  var CODE_HASH = "47945c8688498f77c52f8fcb6405c40ae36e19ad9f55ac76aa29536aeb8dc62f";
+  var CODE_HASHES = ["47945c8688498f77c52f8fcb6405c40ae36e19ad9f55ac76aa29536aeb8dc62f", "20002913f1595bfdb582bb4d530ea7e94deb5032a35e2622dd54ebf359620830"];
   var KEY = "g11-portal-ranch-west-k7m2q9";
   var scene = document.getElementById("scene"), say = document.getElementById("say");
   var log = document.getElementById("log"), form = document.getElementById("form"), input = document.getElementById("input"), send = document.getElementById("send");
@@ -403,13 +403,13 @@ footer{color:var(--muted);font-size:12.5px;padding-top:10px;text-align:center}
     return crypto.subtle.digest("SHA-256", data).then(function(buf){ return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join(""); });
   }
   function open(){ gate.hidden = true; if (!started) { started = true; setState("idle"); connect(); } }
-  try { if (localStorage.getItem(KEY) === CODE_HASH) open(); } catch (e) {}
+  try { if (CODE_HASHES.indexOf(localStorage.getItem(KEY)) >= 0) open(); } catch (e) {}
   gateForm.addEventListener("submit", function(e){
     e.preventDefault();
     var v = code.value.trim().toLowerCase().replace(/\s+/g, "");
     if (!window.crypto || !crypto.subtle) { gateErr.textContent = "This browser cannot check the code. Open the page in Chrome, Safari or Edge."; return; }
     sha256(v).then(function(h){
-      if (h === CODE_HASH) { try { localStorage.setItem(KEY, h); } catch (e) {} open(); }
+      if (CODE_HASHES.indexOf(h) >= 0) { try { localStorage.setItem(KEY, h); } catch (e) {} open(); }
       else { gateErr.textContent = "That code did not match. It is in Greg's email, no spaces."; code.select(); }
     });
   });
